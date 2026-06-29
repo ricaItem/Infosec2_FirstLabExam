@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Identity Cipher</title>
+</head>
+
+<body>
+
+    <form id="cipher-form">
+        <div class="container">
+            <h2>Student Identity Cipher</h2>
+
+            <div class="input-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" placeholder="Enter full name" oninput="validateInput(this)">
+                <div class="error-msg" id="name-error">Only letters and spaces are allowed.</div>
+            </div>
+
+            <div class="input-group">
+                <label for="course">Course</label>
+                <input type="text" id="course" placeholder="Enter course" oninput="validateInput(this)">
+                <div class="error-msg" id="course-error">Only letters and spaces are allowed.</div>
+            </div>
+
+            <div class="inline-group">
+                <div class="input-group">
+                    <label for="year">Year Level</label>
+                    <input type="text" id="year" placeholder="Enter year level" oninput="validateInput(this)">
+                    <div class="error-msg" id="year-error">Only numbers are allowed.</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="shift">Shift Key (1-25)</label>
+                    <input type="number" id="shift" min="1" max="25" value="3" onchange="processText()">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-encode" onclick="processText('encode')">Encode</button>
+                <button type="button" class="btn-decode" onclick="processText('decode')">Decode</button>
+                <button type="button" onclick="clearForm()">Clear</button>
+            </div>
+
+            <div class="input-group">
+                <label for="combined-input">Combined Input Text</label>
+                <textarea id="combined-input" readonly placeholder="Combined input will appear here..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="combined-output">Output / Result</label>
+                <textarea id="combined-output" readonly placeholder="Result will appear here..."></textarea>
+            </div>
+        </div>
+    </form>
+
+
+    <script>
+        function validateInput(inputField) {
+            const id = inputField.id;
+            const errorDiv = document.getElementById(`${id}-error`);
+            let isValid = true;
+
+            if (id === 'name' || id === 'course') {
+                const regex = /^[a-zA-Z\s]*$/;
+                isValid = regex.test(inputField.value);
+                errorDiv.style.display = isValid ? 'none' : 'block';
+            } else if (id === 'year') {
+                const regex = /^[0-9]*$/;
+                isValid = regex.test(inputField.value);
+                errorDiv.style.display = isValid ? 'none' : 'block';
+            }
+
+            if (isValid) {
+                updateCombinedInput();
+            }
+        }
+
+        function updateCombinedInput() {
+            const name = document.getElementById('name').value.trim();
+            const course = document.getElementById('course').value.trim();
+            const year = document.getElementById('year').value.trim();
+
+            let combinedText = "";
+            if (name) combinedText += ` ${name} | `;
+            if (course) combinedText += ` ${course} | `;
+            if (year) combinedText += `${year}`;
+
+            if (combinedText.endsWith(" | ")) {
+                combinedText = combinedText.slice(0, -3);
+            }
+
+            document.getElementById('combined-input').value = combinedText;
+            processText();
+        }
+
+        function caesarCipher(str, shift, action) {
+            if (action === 'decode') {
+                shift = (26 - shift) % 26;
+            }
+
+            return str.replace(/[a-z]/gi, char => {
+                let code = char.charCodeAt(0);
+                let base = (code >= 65 && code <= 90) ? 65 : 97;
+
+                let shifted = ((code - base + shift) % 26) + base;
+                return String.fromCharCode(shifted);
+            });
+        }
+
+
+        function processText(actionType) {
+            const inputText = document.getElementById('combined-input').value;
+            const shiftInput = parseInt(document.getElementById('shift').value) || 3;
+            let shift = shiftInput % 26;
+
+            if (!inputText) {
+                document.getElementById('combined-output').value = "";
+                return;
+            }
+
+            let result = caesarCipher(inputText, shift, actionType);
+            document.getElementById('combined-output').value = result;
+        }
+        function clearForm() {
+
+            document.getElementById("cipher-form").reset();
+
+            document.getElementById("combined-input").value = "";
+            document.getElementById("combined-output").value = "";
+
+            document.getElementById("name-error").style.display = "none";
+            document.getElementById("course-error").style.display = "none";
+            document.getElementById("year-error").style.display = "none";
+        }
+
+    </script>
+
+</body>
+
+</html>
